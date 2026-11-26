@@ -124,13 +124,7 @@ class Bootstrap {
 	 * Display widget area.
 	 */
 	public function _display_widget_area() {
-		$post_types = apply_filters( 'snow_monkey_heading_widget_area_allow_post_types', array( 'post' ) );
-
-		if ( ! is_singular( $post_types ) ) {
-			return;
-		}
-
-		if ( ! $this->_has_sidebar() ) {
+		if ( ! $this->_should_display_widget_area() ) {
 			return;
 		}
 
@@ -148,7 +142,7 @@ class Bootstrap {
 	 * Enqueue assets.
 	 */
 	public function _wp_enqueue_scripts() {
-		if ( ! $this->_has_sidebar() ) {
+		if ( ! $this->_should_display_widget_area() ) {
 			return;
 		}
 
@@ -190,11 +184,17 @@ class Bootstrap {
 	}
 
 	/**
-	 * Return true when had sidebar.
+	 * Whether the current request should display the widget area.
 	 *
 	 * @return boolean
 	 */
-	private function _has_sidebar() {
+	private function _should_display_widget_area() {
+		$post_types = apply_filters( 'snow_monkey_heading_widget_area_allow_post_types', array( 'post' ) );
+
+		if ( array() === $post_types || ! is_singular( $post_types ) ) {
+			return false;
+		}
+
 		return is_active_sidebar( $this->sidebar_id ) && is_registered_sidebar( $this->sidebar_id );
 	}
 }
